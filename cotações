@@ -1,0 +1,45 @@
+import streamlit as st
+import yfinance as yf
+import pandas as pd
+import datetime
+
+st.set_page_config(page_title="Painel do Mini Índice", layout="wide")
+
+st.title("📊 Painel Interativo do Mini Índice WIN (Bovespa)")
+
+# Função para puxar preços
+def get_price(ticker):
+    data = yf.Ticker(ticker)
+    hist = data.history(period="1d", interval="5m")
+    if not hist.empty:
+        return hist['Close'].iloc[-1]
+    else:
+        return "N/D"
+
+# Layout
+col1, col2, col3 = st.columns(3)
+col4, col5, col6 = st.columns(3)
+
+# Dados principais
+with col1:
+    st.metric("🇺🇸 S&P 500", f"{get_price('^GSPC'):.2f}")
+
+with col2:
+    st.metric("🛢️ Petróleo Brent", f"{get_price('BZ=F'):.2f} USD")
+
+with col3:
+    st.metric("⛏️ Minério de Ferro (proxy)", f"{get_price('SCO'):.2f} USD")
+
+# Dados do Brasil
+with col4:
+    st.metric("🏦 PETR4", f"R$ {get_price('PETR4.SA'):.2f}")
+
+with col5:
+    st.metric("🏗️ VALE3", f"R$ {get_price('VALE3.SA'):.2f}")
+
+with col6:
+    st.metric("📉 WIN (mini índice)", f"R$ {get_price('WINQ25.SA'):.2f}")
+
+# Atualização automática
+st.caption("⏱️ Os dados são atualizados automaticamente a cada execução.")
+st.caption(f"Última atualização: {datetime.datetime.now().strftime('%d/%m/%Y %H:%M:%S')}")
